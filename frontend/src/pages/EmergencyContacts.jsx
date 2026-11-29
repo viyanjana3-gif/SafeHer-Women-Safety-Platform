@@ -5,9 +5,19 @@ import EmergencyContactDetails from '../components/EmergencyContactDetails'
 function EmergencyContacts() {
 
   const [contacts, setContacts] = useState([])
+  const [editContact, setEditContact] = useState(null)
 
   const addEmergencyContact = (contact) => {
-    setContacts([...contacts, contact])
+    setContacts([...contacts, { ...contact, id: Date.now() }])
+  }
+
+  const updateEmergencyContact = (updatedContact) => {
+    const updatedContacts = contacts.map(contact =>
+      contact.id === updatedContact.id ? updatedContact : contact
+    )
+
+    setContacts(updatedContacts)
+    setEditContact(null)
   }
 
   return (
@@ -24,6 +34,8 @@ function EmergencyContacts() {
       <div className="mt-8">
         <EmergencyContactForm
           addEmergencyContact={addEmergencyContact}
+          editContact={editContact}
+          updateEmergencyContact={updateEmergencyContact}
         />
       </div>
 
@@ -38,10 +50,11 @@ function EmergencyContacts() {
             No emergency contacts added yet.
           </p>
         ) : (
-          contacts.map((contact, index) => (
+          contacts.map((contact) => (
             <EmergencyContactDetails
-              key={index}
+              key={contact.id}
               {...contact}
+              setEditContact={setEditContact}
             />
           ))
         )}

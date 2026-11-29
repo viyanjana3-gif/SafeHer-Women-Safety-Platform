@@ -8,44 +8,39 @@ import EmergencyContacts from './pages/EmergencyContacts'
 import SafetyMap from './pages/SafetyMap'
 import IncidentReports from './pages/IncidentReports'
 import Settings from './pages/Settings'
+import Crash from './pages/Crash'
+
+import SafetyData from './components/SafetyData'
+import ErrorBoundary from './components/ErrorBoundary'
 
 import { Routes, Route, Navigate } from 'react-router-dom'
 
 const App = () => {
-
   return (
     <div>
-
       <Navbar />
 
       <div className="flex min-h-screen">
-
         <Sidebar />
 
         <main className="flex-1">
+          <ErrorBoundary>
+            <Routes>
+              <Route path="/" element={<Dashboard />} />
+              <Route path="/emergency-contacts" element={<EmergencyContacts />} />
+              <Route path="/safety-map" element={<SafetyMap />} />
+              <Route path="/incident-reports" element={<IncidentReports />} />
+              <Route path="/settings" element={<Settings />} />
+              <Route path="/safety-data" element={<SafetyData />} />
+              <Route path="/crash" element={<Crash />} />
 
-          <Routes>
-
-            <Route path="/" element={<Dashboard />} />
-
-            <Route path="/emergency-contacts" element={<EmergencyContacts />} />
-
-            <Route path="/safety-map" element={<SafetyMap />} />
-
-            <Route path="/incident-reports" element={<IncidentReports />} />
-
-            <Route path="/settings" element={<Settings />} />
-
-            <Route path="*" element={<Navigate to="/" />} />
-
-          </Routes>
-
+              <Route path="*" element={<Navigate to="/" />} />
+            </Routes>
+          </ErrorBoundary>
         </main>
-
       </div>
 
       <Footer />
-
     </div>
   )
 }

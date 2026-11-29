@@ -8,7 +8,9 @@ const Sidebar = () => {
     { name: "Emergency Contacts", path: "/emergency-contacts" },
     { name: "Safety Map", path: "/safety-map" },
     { name: "Incident Reports", path: "/incident-reports" },
-    { name: "Settings", path: "/settings" }
+    { name: "Settings", path: "/settings" },
+    { name: "Safety Data", path: "/safety-data" },
+    { name: "Crash", path: "/crash" }
   ]
 
   return (

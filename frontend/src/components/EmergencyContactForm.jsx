@@ -1,9 +1,9 @@
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import emergencyContactSchema from '../lib/emergencyContactSchema'
 
-const EmergencyContactForm = ({ addEmergencyContact }) => {
+const EmergencyContactForm = ({ addEmergencyContact, editContact, updateEmergencyContact }) => {
 
     const [success, setSuccess] = useState("")
 
@@ -16,9 +16,27 @@ const EmergencyContactForm = ({ addEmergencyContact }) => {
         resolver: zodResolver(emergencyContactSchema)
     })
 
+    useEffect(() => {
+        if (editContact) {
+            reset(editContact)
+            setSuccess("")
+        }
+    }, [editContact, reset])
+
     const submit = (data) => {
-        addEmergencyContact(data)
-        setSuccess("Emergency Contact Added Successfully!")
+
+        if (editContact) {
+            updateEmergencyContact({
+                ...data,
+                id: editContact.id
+            })
+
+            setSuccess("Emergency Contact Updated Successfully!")
+        } else {
+            addEmergencyContact(data)
+            setSuccess("Emergency Contact Added Successfully!")
+        }
+
         reset()
     }
 
@@ -26,7 +44,7 @@ const EmergencyContactForm = ({ addEmergencyContact }) => {
         <div className="bg-white p-6 rounded-xl shadow-md">
 
             <h2 className="text-xl font-bold text-purple-800 mb-4">
-                Add Emergency Contact
+                {editContact ? "Update Emergency Contact" : "Add Emergency Contact"}
             </h2>
 
             <form onSubmit={handleSubmit(submit)}>
@@ -77,7 +95,7 @@ const EmergencyContactForm = ({ addEmergencyContact }) => {
                     type="submit"
                     className="bg-pink-600 hover:bg-pink-700 text-white px-5 py-2 rounded"
                 >
-                    Add Contact
+                    {editContact ? "Update Contact" : "Add Contact"}
                 </button>
 
             </form>
