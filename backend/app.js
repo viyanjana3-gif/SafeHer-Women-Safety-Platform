@@ -3,21 +3,19 @@ import helmet from "helmet";
 import errorHandler from "./middleware/errorHandler.js";
 import userRouter from "./route/userRouter.js";
 import taskRouter from "./route/taskRouter.js";
+import cors from "cors";
 
 const app = express();
 
-// read json data from request body
+app.use(cors({
+    origin: "http://localhost:5173",
+}));
+
+// Read JSON data
 app.use(express.json());
 
-// adding security header
+// Security headers
 app.use(helmet());
-
-// simple API route
-app.get("/api/safeher", (req, res) => {
-    res.json({
-        "Message": "SafeHer API Routes"
-    });
-});
 
 // User API routes
 app.use("/api/users", userRouter);
@@ -25,7 +23,14 @@ app.use("/api/users", userRouter);
 // Task API routes
 app.use("/api/tasks", taskRouter);
 
-// global error handler
+// SafeHer API route
+app.get("/api/safeher", (req, res) => {
+    res.json({
+        "Message": "SafeHer API is running"
+    });
+});
+
+// Error handler
 app.use(errorHandler);
 
 export default app;

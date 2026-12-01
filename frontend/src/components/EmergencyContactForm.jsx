@@ -23,21 +23,26 @@ const EmergencyContactForm = ({ addEmergencyContact, editContact, updateEmergenc
         }
     }, [editContact, reset])
 
-    const submit = (data) => {
+    const submit = async (data) => {
 
-        if (editContact) {
-            updateEmergencyContact({
-                ...data,
-                id: editContact.id
-            })
+        try {
+            if (editContact) {
+                await updateEmergencyContact({
+                    ...data,
+                    _id: editContact._id
+                })
 
-            setSuccess("Emergency Contact Updated Successfully!")
-        } else {
-            addEmergencyContact(data)
-            setSuccess("Emergency Contact Added Successfully!")
+                setSuccess("Emergency Contact Updated Successfully!")
+            } else {
+                await addEmergencyContact(data)
+
+                setSuccess("Emergency Contact Added Successfully!")
+            }
+
+            reset()
+        } catch (error) {
+            setSuccess("Something went wrong. Please try again.")
         }
-
-        reset()
     }
 
     return (

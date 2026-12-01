@@ -1,7 +1,7 @@
 import mongoose from "mongoose";
 
 const userSchema = new mongoose.Schema({
-    name: {
+    contactName: {
         type: String,
         required: true,
         trim: true
@@ -18,10 +18,9 @@ const userSchema = new mongoose.Schema({
         required: true,
         trim: true
     },
-    age: {
-        type: Number,
-        min: 18,
-        max: 100,
+    relationship: {
+        type: String,
+        enum: ["Family", "Friend", "Guardian", "Other"],
         required: true
     }
 });

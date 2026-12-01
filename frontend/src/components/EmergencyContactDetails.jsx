@@ -1,6 +1,14 @@
 import React from 'react'
 
-const EmergencyContactDetails = ({ contactName, email, phone, relationship, id, setEditContact }) => {
+const EmergencyContactDetails = ({
+  contactName,
+  email,
+  phone,
+  relationship,
+  _id,
+  setEditContact,
+  deleteEmergencyContact
+}) => {
   return (
     <div className="bg-white p-5 rounded-xl shadow-md mb-4">
 
@@ -10,10 +18,23 @@ const EmergencyContactDetails = ({ contactName, email, phone, relationship, id, 
       <p>Relationship: {relationship}</p>
 
       <button
-        onClick={() => setEditContact({ contactName, email, phone, relationship, id })}
+        onClick={() => setEditContact({
+          contactName,
+          email,
+          phone,
+          relationship,
+          _id
+        })}
         className="bg-purple-600 hover:bg-purple-700 text-white px-5 py-2 rounded mt-3"
       >
         Edit
+      </button>
+
+      <button
+        onClick={() => deleteEmergencyContact(_id)}
+        className="bg-red-600 hover:bg-red-700 text-white px-5 py-2 rounded mt-3 ml-3"
+      >
+        Delete
       </button>
 
     </div>

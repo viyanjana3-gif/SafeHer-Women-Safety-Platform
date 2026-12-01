@@ -1,4 +1,4 @@
-import express from 'express';
+import express from "express";
 
 import {
     getTasks,
@@ -8,12 +8,14 @@ import {
     deleteTask
 } from "../controller/taskController.js";
 
+import validateSchema from "../middleware/validateSchema.js";
+
 const router = express.Router();
 
-router.get('/', getTasks);
-router.post('/', addTask);
-router.get('/:id', getTask);
-router.put('/:id', updateTask);
-router.delete('/:id', deleteTask);
+router.get("/", getTasks);
+router.post("/", validateSchema, addTask);
+router.get("/:id", getTask);
+router.put("/:id", validateSchema, updateTask);
+router.delete("/:id", deleteTask);
 
 export default router;

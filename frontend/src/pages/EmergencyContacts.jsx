@@ -1,23 +1,62 @@
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import EmergencyContactForm from '../components/EmergencyContactForm'
 import EmergencyContactDetails from '../components/EmergencyContactDetails'
+
+import {
+  getUsers,
+  addUsers,
+  updateUsers,
+  deleteUsers
+} from '../services/UserApi'
 
 function EmergencyContacts() {
 
   const [contacts, setContacts] = useState([])
   const [editContact, setEditContact] = useState(null)
 
-  const addEmergencyContact = (contact) => {
-    setContacts([...contacts, { ...contact, id: Date.now() }])
+  // Get all emergency contacts
+  const fetchContacts = async () => {
+    try {
+      const data = await getUsers()
+      setContacts(data)
+    } catch (error) {
+      console.log(error.message)
+    }
   }
 
-  const updateEmergencyContact = (updatedContact) => {
-    const updatedContacts = contacts.map(contact =>
-      contact.id === updatedContact.id ? updatedContact : contact
-    )
+  useEffect(() => {
+    fetchContacts()
+  }, [])
 
-    setContacts(updatedContacts)
-    setEditContact(null)
+  // Add emergency contact
+  const addEmergencyContact = async (contact) => {
+    try {
+      await addUsers(contact)
+      fetchContacts()
+    } catch (error) {
+      console.log(error.message)
+    }
+  }
+
+  // Update emergency contact
+  const updateEmergencyContact = async (updatedContact) => {
+    try {
+      await updateUsers(updatedContact._id, updatedContact)
+      fetchContacts()
+      setEditContact(null)
+    } catch (error) {
+      console.log(error.message)
+    }
+  }
+
+  // Delete emergency contact
+  const deleteEmergencyContact = async (id) => {
+    try {
+      await deleteUsers(id)
+      fetchContacts()
+    } catch (error) {
+      console.log(error.message)
+    }
   }
 
   return (
@@ -52,9 +91,10 @@ function EmergencyContacts() {
         ) : (
           contacts.map((contact) => (
             <EmergencyContactDetails
-              key={contact.id}
+              key={contact._id}
               {...contact}
               setEditContact={setEditContact}
+              deleteEmergencyContact={deleteEmergencyContact}
             />
           ))
         )}
