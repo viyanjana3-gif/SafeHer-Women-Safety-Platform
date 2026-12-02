@@ -20,6 +20,14 @@ const taskSchema = new mongoose.Schema({
         type: String,
         enum: ["Low", "Medium", "High"],
         default: "Medium"
+    },
+        imageUrl: {
+        type: String,
+        default: ""
+    },
+    imagePublicId: {
+        type: String,
+        default: ""
     }
 });
 

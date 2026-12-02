@@ -1,3 +1,4 @@
+
 import axios from "axios";
 
 const API_URL = "http://localhost:5000/api/tasks";
@@ -8,15 +9,37 @@ export const getTasks = async () => {
     return response.data;
 };
 
-// POST - Add task
+// POST - Add task with attachment
 export const addTasks = async (task) => {
-    const response = await axios.post(API_URL, task);
+    const formData = new FormData();
+
+    formData.append("title", task.title);
+    formData.append("description", task.description);
+    formData.append("status", task.status);
+    formData.append("priority", task.priority);
+
+    if (task.file) {
+        formData.append("file", task.file);
+    }
+
+    const response = await axios.post(API_URL, formData);
     return response.data;
 };
 
-// PUT - Update task
+// PUT - Update task with attachment
 export const updateTasks = async (id, task) => {
-    const response = await axios.put(`${API_URL}/${id}`, task);
+    const formData = new FormData();
+
+    formData.append("title", task.title);
+    formData.append("description", task.description);
+    formData.append("status", task.status);
+    formData.append("priority", task.priority);
+
+    if (task.file) {
+        formData.append("file", task.file);
+    }
+
+    const response = await axios.put(`${API_URL}/${id}`, formData);
     return response.data;
 };
 

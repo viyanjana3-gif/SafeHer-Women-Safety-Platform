@@ -1,4 +1,6 @@
+
 import Task from "../model/Task.js";
+import uploadToCloudinary from "../utils/uploadToCloudinary.js";
 
 // get all tasks
 export const getTasks = async (req, res) => {
@@ -16,10 +18,13 @@ export const getTask = async (req, res) => {
         const task = await Task.findById(req.params.id);
 
         if (!task) {
-            return res.status(404).json({ message: "Task not found" });
+            return res.status(404).json({
+                message: "Task not found"
+            });
         }
 
         res.status(200).json(task);
+
     } catch (err) {
         res.status(500).json({ message: err.message });
     }
@@ -28,27 +33,69 @@ export const getTask = async (req, res) => {
 // add task
 export const addTask = async (req, res) => {
     try {
-        const task = await Task.insertOne(req.body);
-        res.status(201).json(task);
+        let imageUrl = "";
+        let imagePublicId = "";
+
+        if (req.file) {
+            const result = await uploadToCloudinary(req.file.buffer);
+
+            imageUrl = result.secure_url;
+            imagePublicId = result.public_id;
+        }
+
+        const task = await Task.create({
+            title: req.body.title,
+            description: req.body.description,
+            status: req.body.status,
+            priority: req.body.priority,
+            imageUrl: imageUrl,
+            imagePublicId: imagePublicId
+        });
+
+        if (!task) {
+            return res.status(400).json({
+                message: "Failed to create task"
+            });
+        } else {
+            res.status(201).json({
+                message: "Task created successfully",
+                task
+            });
+        }
+
     } catch (err) {
-        res.status(400).json({ message: err.message });
+        res.status(500).json({ message: err.message });
     }
 };
 
 // update task
 export const updateTask = async (req, res) => {
     try {
+        const updateData = {
+            ...req.body
+        };
+
+        if (req.file) {
+            const result = await uploadToCloudinary(req.file.buffer);
+
+            updateData.imageUrl = result.secure_url;
+            updateData.imagePublicId = result.public_id;
+        }
+
         const task = await Task.findByIdAndUpdate(
             req.params.id,
-            req.body,
+            updateData,
             { new: true, runValidators: true }
         );
 
         if (!task) {
-            return res.status(404).json({ message: "Task not found" });
+            return res.status(404).json({
+                message: "Task not found"
+            });
         }
 
         res.status(200).json(task);
+
     } catch (err) {
         res.status(400).json({ message: err.message });
     }
@@ -60,12 +107,15 @@ export const deleteTask = async (req, res) => {
         const task = await Task.findByIdAndDelete(req.params.id);
 
         if (!task) {
-            return res.status(404).json({ message: "Task not found" });
+            return res.status(404).json({
+                message: "Task not found"
+            });
         }
 
         res.status(200).json({
             message: "Task deleted successfully"
         });
+
     } catch (err) {
         res.status(500).json({ message: err.message });
     }
