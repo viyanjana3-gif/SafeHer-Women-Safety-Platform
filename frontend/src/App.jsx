@@ -9,6 +9,8 @@ import SafetyMap from './pages/SafetyMap'
 import IncidentReports from './pages/IncidentReports'
 import Settings from './pages/Settings'
 import Crash from './pages/Crash'
+import Login from './pages/Login'
+import Register from './pages/Register'
 
 import SafetyData from './components/SafetyData'
 import ErrorBoundary from './components/ErrorBoundary'
@@ -33,6 +35,10 @@ const App = () => {
               <Route path="/settings" element={<Settings />} />
               <Route path="/safety-data" element={<SafetyData />} />
               <Route path="/crash" element={<Crash />} />
+
+              {/* Authentication Routes */}
+              <Route path="/login" element={<Login />} />
+              <Route path="/register" element={<Register />} />
 
               <Route path="*" element={<Navigate to="/" />} />
             </Routes>
