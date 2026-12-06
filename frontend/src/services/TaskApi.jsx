@@ -1,11 +1,13 @@
-
 import axios from "axios";
 
 const API_URL = "http://localhost:5000/api/tasks";
 
 // GET - Get all tasks
 export const getTasks = async () => {
-    const response = await axios.get(API_URL);
+    const response = await axios.get(API_URL, {
+        withCredentials: true
+    });
+
     return response.data;
 };
 
@@ -22,7 +24,10 @@ export const addTasks = async (task) => {
         formData.append("file", task.file);
     }
 
-    const response = await axios.post(API_URL, formData);
+    const response = await axios.post(API_URL, formData, {
+        withCredentials: true
+    });
+
     return response.data;
 };
 
@@ -39,12 +44,21 @@ export const updateTasks = async (id, task) => {
         formData.append("file", task.file);
     }
 
-    const response = await axios.put(`${API_URL}/${id}`, formData);
+    const response = await axios.put(
+        `${API_URL}/${id}`,
+        formData,
+        { withCredentials: true }
+    );
+
     return response.data;
 };
 
 // DELETE - Delete task
 export const deleteTasks = async (id) => {
-    const response = await axios.delete(`${API_URL}/${id}`);
+    const response = await axios.delete(
+        `${API_URL}/${id}`,
+        { withCredentials: true }
+    );
+
     return response.data;
 };

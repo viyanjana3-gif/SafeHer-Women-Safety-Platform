@@ -5,15 +5,13 @@ import jwt from "jsonwebtoken";
 // Register User
 export const registerUser = async (req, res) => {
     try {
-        // Convert password to hash
         const hashedPassword = await bcrypt.hash(req.body.password, 10);
 
-        // Save user in MongoDB
         const user = await AuthUser.create({
             name: req.body.name,
             email: req.body.email,
             password: hashedPassword,
-            role: "user"
+            role: "member"
         });
 
         res.status(201).json({
@@ -47,7 +45,6 @@ export const loginUser = async (req, res) => {
             });
         }
 
-        // Check password
         const isMatch = await bcrypt.compare(
             req.body.password,
             user.password
@@ -60,7 +57,6 @@ export const loginUser = async (req, res) => {
             });
         }
 
-        // Create JWT
         const token = jwt.sign(
             {
                 id: user._id,
@@ -71,7 +67,6 @@ export const loginUser = async (req, res) => {
             { expiresIn: "1d" }
         );
 
-        // Store token in HttpOnly cookie
         res.cookie("token", token, {
             httpOnly: true,
             secure: process.env.NODE_ENV === "production",

@@ -4,13 +4,14 @@ import errorHandler from "./middleware/errorHandler.js";
 import userRouter from "./route/userRouter.js";
 import taskRouter from "./route/taskRouter.js";
 import authRouter from "./route/authRouter.js";
+import aiRouter from "./route/aiRouter.js";
 import cors from "cors";
 import cookieParser from "cookie-parser";
 
 const app = express();
 
 app.use(cors({
-    origin: "http://localhost:5173",
+    origin: "http://localhost:5174",
     credentials: true
 }));
 
@@ -31,6 +32,9 @@ app.use("/api/tasks", taskRouter);
 
 // Authentication API routes
 app.use("/api/auth", authRouter);
+
+// AI API routes
+app.use("/api/ai", aiRouter);
 
 // SafeHer API route
 app.get("/api/safeher", (req, res) => {

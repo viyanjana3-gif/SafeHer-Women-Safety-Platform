@@ -1,4 +1,3 @@
-
 import Task from "../model/Task.js";
 import uploadToCloudinary from "../utils/uploadToCloudinary.js";
 
@@ -49,7 +48,8 @@ export const addTask = async (req, res) => {
             status: req.body.status,
             priority: req.body.priority,
             imageUrl: imageUrl,
-            imagePublicId: imagePublicId
+            imagePublicId: imagePublicId,
+            createdBy: req.user.id
         });
 
         if (!task) {
@@ -71,6 +71,24 @@ export const addTask = async (req, res) => {
 // update task
 export const updateTask = async (req, res) => {
     try {
+        const existingTask = await Task.findById(req.params.id);
+
+        if (!existingTask) {
+            return res.status(404).json({
+                message: "Task not found"
+            });
+        }
+
+        // Check report ownership
+        if (
+            req.user.role !== "admin" &&
+            existingTask.createdBy?.toString() !== req.user.id
+        ) {
+            return res.status(403).json({
+                message: "You can only edit your own reports"
+            });
+        }
+
         const updateData = {
             ...req.body
         };
@@ -82,17 +100,14 @@ export const updateTask = async (req, res) => {
             updateData.imagePublicId = result.public_id;
         }
 
+        // Prevent changing report ownership
+        delete updateData.createdBy;
+
         const task = await Task.findByIdAndUpdate(
             req.params.id,
             updateData,
             { new: true, runValidators: true }
         );
-
-        if (!task) {
-            return res.status(404).json({
-                message: "Task not found"
-            });
-        }
 
         res.status(200).json(task);
 

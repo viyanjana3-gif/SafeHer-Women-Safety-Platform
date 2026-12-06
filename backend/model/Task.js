@@ -21,13 +21,17 @@ const taskSchema = new mongoose.Schema({
         enum: ["Low", "Medium", "High"],
         default: "Medium"
     },
-        imageUrl: {
+    imageUrl: {
         type: String,
         default: ""
     },
     imagePublicId: {
         type: String,
         default: ""
+    },
+    createdBy: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "AuthUser"
     }
 });
 
