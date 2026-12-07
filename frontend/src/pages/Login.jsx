@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { loginUser } from "../services/AuthApi";
+import { connectSocket } from "../services/socket";
 
 function Login() {
 
@@ -15,7 +16,12 @@ function Login() {
                 password: password
             });
 
-            alert(response.message);
+            if (response.success) {
+                // Connect Socket.IO after successful login
+                connectSocket();
+
+                alert(response.message);
+            }
 
         } catch (error) {
             alert(error.response?.data?.message || error.message);
