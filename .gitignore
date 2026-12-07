@@ -2,3 +2,5 @@ node_modules/
 frontend/dist/
 .env
 .env.local
+# Winston logs
+backend/logs/
