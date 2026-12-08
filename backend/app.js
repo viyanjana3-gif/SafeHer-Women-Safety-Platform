@@ -5,6 +5,7 @@ import cookieParser from "cookie-parser";
 
 import errorHandler from "./middleware/errorHandler.js";
 
+// Import existing routers
 import userRouter from "./route/userRouter.js";
 import taskRouter from "./route/taskRouter.js";
 import authRouter from "./route/authRouter.js";
@@ -12,8 +13,12 @@ import aiRouter from "./route/aiRouter.js";
 import activityRouter from "./route/activityRouter.js";
 import chatRouter from "./route/chatRouter.js";
 
+// Import Safety Map router
+import safetyMapRouter from "./route/safetyMapRouter.js";
+
 const app = express();
 
+// Middleware
 app.use(cors({
     origin: "http://localhost:5173",
     credentials: true
@@ -32,13 +37,16 @@ app.use("/api/ai", aiRouter);
 // New APIs
 app.use("/api/activities", activityRouter);
 app.use("/api/chat", chatRouter);
+app.use("/api/safety-map", safetyMapRouter);
 
+// SafeHer API status
 app.get("/api/safeher", (req, res) => {
     res.json({
         Message: "SafeHer API is running"
     });
 });
 
+// Error handling middleware
 app.use(errorHandler);
 
 export default app;
