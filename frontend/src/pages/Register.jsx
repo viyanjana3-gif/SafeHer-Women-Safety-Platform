@@ -1,5 +1,8 @@
 import { useState } from "react";
-import { registerUser } from "../services/AuthApi";
+import { useNavigate } from "react-router-dom";
+
+import { registerUser, loginUser } from "../services/AuthApi";
+import { connectSocket } from "../services/socket";
 
 function Register() {
 
@@ -8,6 +11,8 @@ function Register() {
         email: "",
         password: ""
     });
+
+    const navigate = useNavigate();
 
     const handleChange = (e) => {
         setForm({
@@ -20,21 +25,35 @@ function Register() {
         e.preventDefault();
 
         try {
+
+            // Register new user
             const response = await registerUser(form);
 
-            alert(response.message);
-
-            setForm({
-                name: "",
-                email: "",
-                password: ""
+            // Automatically login after registration
+            const loginResponse = await loginUser({
+                email: form.email,
+                password: form.password
             });
 
+            if (loginResponse.success) {
+
+                // Connect Socket.IO
+                connectSocket();
+
+                alert(response.message);
+
+                // Navigate to Dashboard
+                navigate("/dashboard");
+
+            }
+
         } catch (error) {
+
             alert(
                 error.response?.data?.message ||
                 "Error registering user"
             );
+
         }
     };
 

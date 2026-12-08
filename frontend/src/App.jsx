@@ -4,6 +4,7 @@ import Navbar from "./components/Navbar";
 import Sidebar from "./components/Sidebar";
 import Footer from "./components/Footer";
 
+import Welcome from "./pages/Welcome";
 import Dashboard from "./pages/Dashboard";
 import EmergencyContacts from "./pages/EmergencyContacts";
 import SafetyMap from "./pages/SafetyMap";
@@ -20,20 +21,27 @@ import ErrorBoundary from "./components/ErrorBoundary";
 import {
     Routes,
     Route,
-    Navigate
+    Navigate,
+    useLocation
 } from "react-router-dom";
 
 const App = () => {
 
+    const location = useLocation();
+
+    const publicPaths = ["/", "/login", "/register"];
+
+    const isPublicPage = publicPaths.includes(location.pathname);
+
     return (
 
-        <div>
+        <div className="min-h-screen flex flex-col">
 
             <Navbar />
 
-            <div className="flex min-h-screen">
+            <div className="flex flex-1">
 
-                <Sidebar />
+                {!isPublicPage && <Sidebar />}
 
                 <main className="flex-1">
 
@@ -41,7 +49,29 @@ const App = () => {
 
                         <Routes>
 
-                            <Route path="/" element={<Dashboard />} />
+                            {/* Public Pages */}
+
+                            <Route
+                                path="/"
+                                element={<Welcome />}
+                            />
+
+                            <Route
+                                path="/login"
+                                element={<Login />}
+                            />
+
+                            <Route
+                                path="/register"
+                                element={<Register />}
+                            />
+
+                            {/* Application Pages */}
+
+                            <Route
+                                path="/dashboard"
+                                element={<Dashboard />}
+                            />
 
                             <Route
                                 path="/emergency-contacts"
@@ -76,16 +106,6 @@ const App = () => {
                             <Route
                                 path="/workspace"
                                 element={<Workspace />}
-                            />
-
-                            <Route
-                                path="/login"
-                                element={<Login />}
-                            />
-
-                            <Route
-                                path="/register"
-                                element={<Register />}
                             />
 
                             <Route
