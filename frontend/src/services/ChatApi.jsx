@@ -1,28 +1,13 @@
-import axios from "axios";
-
-const API_URL = "http://localhost:5000/api/chat";
+import api from "./api";
 
 // GET - Retrieve chat messages
 export const getMessages = async () => {
-
-    const response = await axios.get(API_URL, {
-        withCredentials: true
-    });
-
+    const response = await api.get("/chat");
     return response.data;
 };
 
-
 // POST - Send chat message
 export const sendMessage = async (message) => {
-
-    const response = await axios.post(
-        API_URL,
-        { message },
-        {
-            withCredentials: true
-        }
-    );
-
+    const response = await api.post("/chat", { message });
     return response.data;
 };

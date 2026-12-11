@@ -5,7 +5,7 @@ import cookieParser from "cookie-parser";
 
 import errorHandler from "./middleware/errorHandler.js";
 
-// Import existing routers
+// Import routers
 import userRouter from "./route/userRouter.js";
 import taskRouter from "./route/taskRouter.js";
 import authRouter from "./route/authRouter.js";
@@ -13,18 +13,20 @@ import aiRouter from "./route/aiRouter.js";
 import activityRouter from "./route/activityRouter.js";
 import chatRouter from "./route/chatRouter.js";
 import sosRouter from "./route/sosRouter.js";
-
-// Import Safety Map router
 import safetyMapRouter from "./route/safetyMapRouter.js";
 
 const app = express();
 
+// Allowed frontend URLs
+const allowedOrigins = [
+    process.env.FRONTEND_URL,
+    "http://localhost:5173",
+    "http://localhost:5174"
+].filter(Boolean);
+
 // Middleware
 app.use(cors({
-    origin: [
-        "http://localhost:5173",
-        "http://localhost:5174"
-    ],
+    origin: allowedOrigins,
     credentials: true
 }));
 
@@ -32,16 +34,15 @@ app.use(express.json());
 app.use(cookieParser());
 app.use(helmet());
 
-// Existing APIs
+// API Routes
 app.use("/api/users", userRouter);
 app.use("/api/tasks", taskRouter);
 app.use("/api/auth", authRouter);
 app.use("/api/ai", aiRouter);
-
-// New APIs
 app.use("/api/activities", activityRouter);
 app.use("/api/chat", chatRouter);
 app.use("/api/safety-map", safetyMapRouter);
+app.use("/api/sos", sosRouter);
 
 // SafeHer API status
 app.get("/api/safeher", (req, res) => {
@@ -50,8 +51,7 @@ app.get("/api/safeher", (req, res) => {
     });
 });
 
-// Error handling middleware
+// Error handling middleware (keep this last)
 app.use(errorHandler);
-app.use("/api/sos", sosRouter);
 
 export default app;

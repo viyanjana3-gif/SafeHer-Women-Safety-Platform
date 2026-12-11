@@ -1,18 +1,34 @@
-export const getNearbyPlaces = async (req, res, next) => {
+const getNearbyPlaces = async (latitude, longitude) => {
     try {
-        const latitude = Number(req.query.lat);
-        const longitude = Number(req.query.lon);
-        const radius = Number(req.query.radius || 15000);
+        const response = await fetch(
+            `${import.meta.env.VITE_API_URL || "http://localhost:5000/api"}/safety-map/nearby?lat=${latitude}&lon=${longitude}&radius=15000`,
+            {
+                credentials: "include"
+            }
+        );
 
-        const apiKey = process.env.GEOAPIFY_API_KEY;
+        const result = await response.json();
 
-        if (!apiKey) {
-            return res.status(500).json({
-                success: false,
-                message: "Geoapify API key is missing."
-            });
+        if (!response.ok || !result.success) {
+            throw new Error(
+                result.message || "Unable to retrieve nearby places."
+            );
         }
 
+        setNearbyPlaces(result.data || []);
+        setPlaceError("");
+
+        console.log("Nearby places loaded:", result.data);
+
+    } catch (error) {
+        console.error("Nearby places error:", error);
+
+        setNearbyPlaces([]);
+        setPlaceError(
+            error.message || "Unable to load nearby places."
+        );
+    }
+};
         // Validate coordinates
         if (
             !Number.isFinite(latitude) ||

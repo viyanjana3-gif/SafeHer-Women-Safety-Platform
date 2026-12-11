@@ -1,7 +1,11 @@
 import { io } from "socket.io-client";
 
+const BACKEND_URL =
+    import.meta.env.VITE_API_URL?.replace(/\/api\/?$/, "") ||
+    "http://localhost:5000";
+
 // Create Socket.IO connection
-const socket = io("http://localhost:5000", {
+const socket = io(BACKEND_URL, {
     withCredentials: true,
     autoConnect: false
 });
@@ -30,5 +34,4 @@ socket.on("connect_error", (error) => {
     console.log("Connection error:", error.message);
 });
 
-// Export socket
 export default socket;

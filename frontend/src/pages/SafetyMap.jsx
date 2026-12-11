@@ -21,7 +21,7 @@ function SafetyMap() {
   const getNearbyPlaces = async (latitude, longitude) => {
     try {
       const response = await fetch(
-        `http://localhost:5000/api/safety-map/nearby?lat=${latitude}&lon=${longitude}&radius=15000`
+       `${import.meta.env.VITE_API_URL || "http://localhost:5000/api"}/safety-map/nearby?lat=${latitude}&lon=${longitude}&radius=15000`
       );
 
       const result = await response.json();

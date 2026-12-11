@@ -1,38 +1,25 @@
-import axios from "axios";
-
-const API_URL = "http://localhost:5000/api/users";
+import api from "./api";
 
 // GET - Get all users
 export const getUsers = async () => {
-    const response = await axios.get(API_URL, {
-        withCredentials: true
-    });
+    const response = await api.get("/users");
     return response.data;
 };
 
 // POST - Add user
 export const addUsers = async (user) => {
-    const response = await axios.post(API_URL, user, {
-        withCredentials: true
-    });
+    const response = await api.post("/users", user);
     return response.data;
 };
 
 // PUT - Update user
 export const updateUsers = async (id, user) => {
-    const response = await axios.put(
-        `${API_URL}/${id}`,
-        user,
-        { withCredentials: true }
-    );
+    const response = await api.put(`/users/${id}`, user);
     return response.data;
 };
 
 // DELETE - Delete user
 export const deleteUsers = async (id) => {
-    const response = await axios.delete(
-        `${API_URL}/${id}`,
-        { withCredentials: true }
-    );
+    const response = await api.delete(`/users/${id}`);
     return response.data;
 };
