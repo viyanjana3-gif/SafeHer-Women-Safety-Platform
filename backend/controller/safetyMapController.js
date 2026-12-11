@@ -1,34 +1,18 @@
-const getNearbyPlaces = async (latitude, longitude) => {
+export const getNearbyPlaces = async (req, res, next) => {
     try {
-        const response = await fetch(
-            `${import.meta.env.VITE_API_URL || "http://localhost:5000/api"}/safety-map/nearby?lat=${latitude}&lon=${longitude}&radius=15000`,
-            {
-                credentials: "include"
-            }
-        );
+        const latitude = Number(req.query.lat);
+        const longitude = Number(req.query.lon);
+        const radius = Number(req.query.radius || 15000);
 
-        const result = await response.json();
+        const apiKey = process.env.GEOAPIFY_API_KEY;
 
-        if (!response.ok || !result.success) {
-            throw new Error(
-                result.message || "Unable to retrieve nearby places."
-            );
+        if (!apiKey) {
+            return res.status(500).json({
+                success: false,
+                message: "Geoapify API key is missing."
+            });
         }
 
-        setNearbyPlaces(result.data || []);
-        setPlaceError("");
-
-        console.log("Nearby places loaded:", result.data);
-
-    } catch (error) {
-        console.error("Nearby places error:", error);
-
-        setNearbyPlaces([]);
-        setPlaceError(
-            error.message || "Unable to load nearby places."
-        );
-    }
-};
         // Validate coordinates
         if (
             !Number.isFinite(latitude) ||
@@ -78,7 +62,6 @@ const getNearbyPlaces = async (latitude, longitude) => {
         console.log(`Search radius: ${radius / 1000} km`);
 
         const response = await fetch(apiUrl);
-
         const responseText = await response.text();
 
         if (!response.ok) {
@@ -99,7 +82,6 @@ const getNearbyPlaces = async (latitude, longitude) => {
         const places = result.features
             .map((feature) => {
                 const properties = feature.properties || {};
-
                 const categories = properties.categories || [];
 
                 let type = null;
@@ -163,10 +145,7 @@ const getNearbyPlaces = async (latitude, longitude) => {
             })
             .filter(Boolean);
 
-        console.log(
-            "Nearby places loaded:",
-            places.length
-        );
+        console.log("Nearby places loaded:", places.length);
 
         console.log(
             "Hospitals and clinics:",
