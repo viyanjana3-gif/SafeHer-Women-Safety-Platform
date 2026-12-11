@@ -12,6 +12,7 @@ import authRouter from "./route/authRouter.js";
 import aiRouter from "./route/aiRouter.js";
 import activityRouter from "./route/activityRouter.js";
 import chatRouter from "./route/chatRouter.js";
+import sosRouter from "./route/sosRouter.js";
 
 // Import Safety Map router
 import safetyMapRouter from "./route/safetyMapRouter.js";
@@ -20,7 +21,10 @@ const app = express();
 
 // Middleware
 app.use(cors({
-    origin: "http://localhost:5173",
+    origin: [
+        "http://localhost:5173",
+        "http://localhost:5174"
+    ],
     credentials: true
 }));
 
@@ -48,5 +52,6 @@ app.get("/api/safeher", (req, res) => {
 
 // Error handling middleware
 app.use(errorHandler);
+app.use("/api/sos", sosRouter);
 
 export default app;

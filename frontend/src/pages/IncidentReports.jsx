@@ -1,6 +1,15 @@
 import React, { useState, useEffect } from "react";
 
 import {
+    FileWarning,
+    FileText,
+    ShieldCheck,
+    AlertCircle,
+    CheckCircle2,
+    Loader2
+} from "lucide-react";
+
+import {
     addTasks,
     getTasks,
     updateTasks,
@@ -8,6 +17,9 @@ import {
 } from "../services/TaskApi";
 
 import { getProfile } from "../services/AuthApi";
+
+import IncidentReportForm from "../components/IncidentReportForm";
+import IncidentReportCard from "../components/IncidentReportCard";
 
 function IncidentReports() {
 
@@ -23,7 +35,10 @@ function IncidentReports() {
     const [success, setSuccess] = useState("");
     const [error, setError] = useState("");
 
-    // Get all reports
+    const [loading, setLoading] = useState(true);
+    const [submitting, setSubmitting] = useState(false);
+
+    // Fetch incident reports
     const fetchTasks = async () => {
         try {
             const data = await getTasks();
@@ -33,7 +48,7 @@ function IncidentReports() {
         }
     };
 
-    // Get logged-in user profile
+    // Fetch logged-in user
     const fetchProfile = async () => {
         try {
             const data = await getProfile();
@@ -43,14 +58,28 @@ function IncidentReports() {
         }
     };
 
-    // Load reports and profile
+    // Load data
     useEffect(() => {
-        fetchTasks();
-        fetchProfile();
+
+        const loadData = async () => {
+
+            setLoading(true);
+
+            await Promise.all([
+                fetchTasks(),
+                fetchProfile()
+            ]);
+
+            setLoading(false);
+        };
+
+        loadData();
+
     }, []);
 
     // Submit or update report
     const handleSubmit = async (e) => {
+
         e.preventDefault();
 
         setSuccess("");
@@ -61,7 +90,15 @@ function IncidentReports() {
             return;
         }
 
+        if (file && file.size > 5 * 1024 * 1024) {
+            setError("Image size must not exceed 5 MB.");
+            return;
+        }
+
+        setSubmitting(true);
+
         try {
+
             const task = {
                 title,
                 description: report,
@@ -71,32 +108,47 @@ function IncidentReports() {
             };
 
             if (editId) {
+
                 await updateTasks(editId, task);
-                setSuccess("Incident Report Updated Successfully!");
+
+                setSuccess("Incident report updated successfully!");
+
             } else {
+
                 await addTasks(task);
-                setSuccess("Incident Report Submitted Successfully!");
+
+                setSuccess("Incident report submitted successfully!");
             }
 
-            setTitle("");
-            setReport("");
-            setFile(null);
-            setEditId(null);
-
-            e.target.reset();
+            resetForm();
 
             await fetchTasks();
 
         } catch (err) {
+
             setError(
                 err.response?.data?.message ||
                 "Failed to save incident report."
             );
+
+        } finally {
+
+            setSubmitting(false);
+
         }
+    };
+
+    // Reset form
+    const resetForm = () => {
+        setTitle("");
+        setReport("");
+        setFile(null);
+        setEditId(null);
     };
 
     // Edit report
     const handleEdit = (task) => {
+
         setEditId(task._id);
         setTitle(task.title);
         setReport(task.description);
@@ -113,208 +165,205 @@ function IncidentReports() {
 
     // Cancel editing
     const handleCancel = () => {
-        setEditId(null);
-        setTitle("");
-        setReport("");
-        setFile(null);
+        resetForm();
+        setSuccess("");
+        setError("");
     };
 
-    // Delete report - Admin only
+    // Delete report
     const handleDelete = async (id) => {
-        const confirmDelete = window.confirm(
-            "Are you sure you want to delete this report?"
+
+        const confirmed = window.confirm(
+            "Are you sure you want to delete this incident report?"
         );
 
-        if (!confirmDelete) {
-            return;
-        }
+        if (!confirmed) return;
+
+        setError("");
+        setSuccess("");
 
         try {
+
             await deleteTasks(id);
 
-            setSuccess("Incident Report Deleted Successfully!");
+            setSuccess("Incident report deleted successfully!");
 
             if (editId === id) {
-                handleCancel();
+                resetForm();
             }
 
             await fetchTasks();
 
         } catch (err) {
+
             setError(
                 err.response?.data?.message ||
                 "Failed to delete incident report."
             );
+
         }
     };
 
     return (
-        <div className="flex-1 bg-pink-50 p-6 min-h-screen">
 
-            <h1 className="text-3xl font-bold text-purple-900">
-                Incident Reports
-            </h1>
+        <div className="flex-1 min-h-screen bg-[#fff7fa] p-4 sm:p-6 lg:p-8">
 
-            <p className="mt-2 text-gray-600">
-                Report a safety incident or describe an emergency situation.
-            </p>
+            {/* Page Heading */}
+            <div className="mb-8">
+
+                <div className="flex items-center gap-3">
+
+                    <div className="bg-pink-100 p-3 rounded-2xl">
+                        <FileWarning size={28} className="text-pink-600" />
+                    </div>
+
+                    <div>
+                        <h1 className="text-2xl sm:text-3xl font-bold text-purple-950">
+                            Incident Reports
+                        </h1>
+
+                        <p className="text-sm text-gray-500 mt-1">
+                            Your voice matters. Report incidents and help create safer communities.
+                        </p>
+                    </div>
+
+                </div>
+
+            </div>
+
+            {/* Summary Cards */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8">
+
+                <div className="bg-white border border-pink-100 rounded-2xl p-5 flex items-center gap-4 shadow-sm">
+
+                    <div className="bg-pink-100 p-3 rounded-xl">
+                        <FileText className="text-pink-600" size={25} />
+                    </div>
+
+                    <div>
+                        <p className="text-sm text-gray-500">
+                            Total Reports
+                        </p>
+
+                        <h2 className="text-2xl font-bold text-purple-950">
+                            {tasks.length}
+                        </h2>
+                    </div>
+
+                </div>
+
+                <div className="bg-white border border-pink-100 rounded-2xl p-5 flex items-center gap-4 shadow-sm">
+
+                    <div className="bg-purple-100 p-3 rounded-xl">
+                        <ShieldCheck className="text-purple-600" size={25} />
+                    </div>
+
+                    <div>
+                        <p className="text-sm text-gray-500">
+                            Pending Reports
+                        </p>
+
+                        <h2 className="text-2xl font-bold text-purple-950">
+                            {tasks.filter(task => task.status === "Pending").length}
+                        </h2>
+                    </div>
+
+                </div>
+
+            </div>
+
+            {/* Messages */}
+            {success && (
+                <div className="mb-5 bg-green-50 border border-green-200 text-green-700 p-4 rounded-xl flex items-center gap-2">
+                    <CheckCircle2 size={20} />
+                    {success}
+                </div>
+            )}
+
+            {error && (
+                <div className="mb-5 bg-red-50 border border-red-200 text-red-600 p-4 rounded-xl flex items-center gap-2">
+                    <AlertCircle size={20} />
+                    {error}
+                </div>
+            )}
 
             {/* Report Form */}
+            <div className="mb-8">
 
-            <div className="mt-8 bg-white p-6 rounded-xl shadow-md">
-
-                <h2 className="text-xl font-bold text-purple-800 mb-4">
-                    {editId
-                        ? "Edit Incident Report"
-                        : "Submit an Incident Report"}
-                </h2>
-
-                <form onSubmit={handleSubmit}>
-
-                    <label className="block font-medium mb-2">
-                        Incident Title
-                    </label>
-
-                    <input
-                        type="text"
-                        value={title}
-                        onChange={(e) => setTitle(e.target.value)}
-                        placeholder="Enter incident title"
-                        className="w-full border p-3 rounded-lg mb-4"
-                        required
-                    />
-
-                    <label className="block font-medium mb-2">
-                        Incident Description
-                    </label>
-
-                    <textarea
-                        value={report}
-                        onChange={(e) => setReport(e.target.value)}
-                        placeholder="Describe the incident..."
-                        className="w-full border p-3 rounded-lg min-h-32"
-                        required
-                    />
-
-                    <label className="block font-medium mt-4 mb-2">
-                        Attach Image (Optional)
-                    </label>
-
-                    <input
-                        type="file"
-                        accept=".jpg,.jpeg,.png"
-                        onChange={(e) => setFile(e.target.files[0])}
-                        className="w-full border p-3 rounded-lg"
-                    />
-
-                    <p className="text-sm text-gray-500 mt-2">
-                        Accepted formats: JPG, JPEG, PNG.
-                        Maximum size: 5 MB.
-                    </p>
-
-                    <button
-                        type="submit"
-                        className="mt-4 bg-pink-600 hover:bg-pink-700 text-white px-5 py-2 rounded-lg"
-                    >
-                        {editId ? "Update Report" : "Submit Report"}
-                    </button>
-
-                    {editId && (
-                        <button
-                            type="button"
-                            onClick={handleCancel}
-                            className="mt-4 ml-3 bg-gray-500 text-white px-5 py-2 rounded-lg"
-                        >
-                            Cancel
-                        </button>
-                    )}
-
-                </form>
-
-                {success && (
-                    <p className="mt-4 text-green-600 font-bold">
-                        {success}
-                    </p>
-                )}
-
-                {error && (
-                    <p className="mt-4 text-red-600 font-bold">
-                        {error}
-                    </p>
-                )}
+                <IncidentReportForm
+                    title={title}
+                    setTitle={setTitle}
+                    report={report}
+                    setReport={setReport}
+                    file={file}
+                    setFile={setFile}
+                    editId={editId}
+                    handleSubmit={handleSubmit}
+                    handleCancel={handleCancel}
+                />
 
             </div>
 
             {/* Existing Reports */}
+            <div>
 
-            <div className="mt-8 bg-white p-6 rounded-xl shadow-md">
+                <div className="flex items-center justify-between flex-wrap gap-3 mb-5">
 
-                <h2 className="text-xl font-bold text-purple-800 mb-4">
-                    Existing Incident Reports
-                </h2>
+                    <h2 className="text-xl font-bold text-purple-950">
+                        Existing Incident Reports
+                    </h2>
 
-                {tasks.length === 0 ? (
-                    <p className="text-gray-500">
-                        No incident reports found.
-                    </p>
+                    <span className="bg-pink-100 text-pink-700 px-4 py-2 rounded-full text-sm font-semibold">
+                        {tasks.length} Reports
+                    </span>
+
+                </div>
+
+                {loading ? (
+
+                    <div className="bg-white rounded-2xl p-10 text-center border border-pink-100">
+
+                        <Loader2 className="animate-spin text-pink-600 mx-auto mb-3" size={28} />
+
+                        <p className="text-gray-500">
+                            Loading incident reports...
+                        </p>
+
+                    </div>
+
+                ) : tasks.length === 0 ? (
+
+                    <div className="bg-white rounded-2xl p-10 text-center border border-pink-100">
+
+                        <FileWarning className="mx-auto text-pink-400 mb-3" size={35} />
+
+                        <h3 className="text-lg font-bold text-purple-950">
+                            No Incident Reports Yet
+                        </h3>
+
+                        <p className="text-sm text-gray-500 mt-2">
+                            Your submitted reports will appear here.
+                        </p>
+
+                    </div>
+
                 ) : (
 
-                    tasks.map((task) => (
+                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
 
-                        <div
-                            key={task._id}
-                            className="border rounded-lg p-4 mb-4"
-                        >
+                        {tasks.map(task => (
 
-                            <h3 className="text-lg font-bold text-purple-900">
-                                {task.title}
-                            </h3>
+                            <IncidentReportCard
+                                key={task._id}
+                                task={task}
+                                currentUser={currentUser}
+                                handleEdit={handleEdit}
+                                handleDelete={handleDelete}
+                            />
 
-                            <p className="mt-2 text-gray-600">
-                                {task.description}
-                            </p>
+                        ))}
 
-                            <p className="mt-2 text-sm text-gray-500">
-                                Status: {task.status}
-                            </p>
-
-                            {task.imageUrl && (
-                                <img
-                                    src={task.imageUrl}
-                                    alt="Incident attachment"
-                                    className="mt-3 w-40 rounded-lg"
-                                />
-                            )}
-
-                            {/* Edit button */}
-
-                            {currentUser &&
-                                (
-                                    currentUser.role === "admin" ||
-                                    task.createdBy?.toString() === currentUser._id
-                                ) && (
-                                    <button
-                                        onClick={() => handleEdit(task)}
-                                        className="mt-3 bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg"
-                                    >
-                                        Edit Report
-                                    </button>
-                                )}
-
-                            {/* Delete button - Admin only */}
-
-                            {currentUser?.role === "admin" && (
-                                <button
-                                    onClick={() => handleDelete(task._id)}
-                                    className="mt-3 ml-3 bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg"
-                                >
-                                    Delete Report
-                                </button>
-                            )}
-
-                        </div>
-
-                    ))
+                    </div>
 
                 )}
 
